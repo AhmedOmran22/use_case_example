@@ -1,6 +1,7 @@
 // lib/features/auth/presentation/cubit/auth_cubit.dart
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/result/result.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
@@ -30,10 +31,12 @@ class AuthCubit extends Cubit<AuthState> {
     final result = await _loginUseCase(
       LoginParams(email: email, password: password),
     );
-    result.fold(
-      (failure) => emit(AuthFailureState(failure.message)),
-      (user) => emit(AuthAuthenticated(user)),
-    );
+    switch (result) {
+      case Ok(:final value):
+        emit(AuthAuthenticated(value));
+      case Err(:final failure):
+        emit(AuthFailureState(failure.message));
+    }
   }
 
   Future<void> register({
@@ -51,26 +54,32 @@ class AuthCubit extends Cubit<AuthState> {
         confirmPassword: confirmPassword,
       ),
     );
-    result.fold(
-      (failure) => emit(AuthFailureState(failure.message)),
-      (user) => emit(AuthAuthenticated(user)),
-    );
+    switch (result) {
+      case Ok(:final value):
+        emit(AuthAuthenticated(value));
+      case Err(:final failure):
+        emit(AuthFailureState(failure.message));
+    }
   }
 
   Future<void> logout() async {
     emit(const AuthLoading());
     final result = await _logoutUseCase(const NoParams());
-    result.fold(
-      (failure) => emit(AuthFailureState(failure.message)),
-      (_) => emit(const AuthUnauthenticated()),
-    );
+    switch (result) {
+      case Ok():
+        emit(const AuthUnauthenticated());
+      case Err(:final failure):
+        emit(AuthFailureState(failure.message));
+    }
   }
 
   Future<void> checkAuthStatus() async {
     final result = await _getCurrentUserUseCase(const NoParams());
-    result.fold(
-      (_) => emit(const AuthUnauthenticated()),
-      (user) => emit(AuthAuthenticated(user)),
-    );
+    switch (result) {
+      case Ok(:final value):
+        emit(AuthAuthenticated(value));
+      case Err():
+        emit(const AuthUnauthenticated());
+    }
   }
 }

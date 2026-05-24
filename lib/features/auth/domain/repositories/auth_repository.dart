@@ -1,22 +1,21 @@
 // lib/features/auth/domain/repositories/auth_repository.dart
 
-import 'package:fpdart/fpdart.dart';
-import '../../../../core/errors/failures.dart';
+import '../../../../core/result/result.dart';
 import '../entities/user_entity.dart';
 
 abstract class AuthRepository {
-  Future<Either<Failure, UserEntity>> login({
+  Future<Result<UserEntity>> login({
     required String email,
     required String password,
   });
 
-  Future<Either<Failure, UserEntity>> register({
+  Future<Result<UserEntity>> register({
     required String name,
     required String email,
     required String password,
   });
 
-  Future<Either<Failure, Unit>> logout();
+  Future<Result<void>> logout();
 
-  Future<Either<Failure, UserEntity>> getCurrentUser();
+  Future<Result<UserEntity>> getCurrentUser();
 }

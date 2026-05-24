@@ -1,11 +1,10 @@
 // lib/core/usecases/usecase.dart
 
 import 'package:equatable/equatable.dart';
-import 'package:fpdart/fpdart.dart';
-import '../errors/failures.dart';
+import '../result/result.dart';
 
 abstract class UseCase<ReturnType, Params> {
-  Future<Either<Failure, ReturnType>> call(Params params);
+  Future<Result<ReturnType>> call(Params params);
 }
 
 class NoParams extends Equatable {

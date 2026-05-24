@@ -1,7 +1,7 @@
 // lib/features/cart/data/repositories/cart_repository_impl.dart
 
-import 'package:fpdart/fpdart.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/result/result.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../../domain/entities/coupon_entity.dart';
 import '../../domain/entities/product_entity.dart';
@@ -14,61 +14,61 @@ class CartRepositoryImpl implements CartRepository {
   CartRepositoryImpl(this._dataSource);
 
   @override
-  Future<Either<Failure, List<ProductEntity>>> getAvailableProducts() async {
+  Future<Result<List<ProductEntity>>> getAvailableProducts() async {
     try {
       final products = await _dataSource.getAvailableProducts();
-      return Right(products);
+      return Ok(products);
     } on Exception {
-      return const Left(CartFailure('Failed to load products.'));
+      return const Err(CartFailure('Failed to load products.'));
     }
   }
 
   @override
-  Future<Either<Failure, List<CartItemEntity>>> getCartItems() async {
+  Future<Result<List<CartItemEntity>>> getCartItems() async {
     try {
       final items = await _dataSource.getCartItems();
-      return Right(items);
+      return Ok(items);
     } on Exception {
-      return const Left(CartFailure('Failed to load cart.'));
+      return const Err(CartFailure('Failed to load cart.'));
     }
   }
 
   @override
-  Future<Either<Failure, Unit>> addItem({
+  Future<Result<void>> addItem({
     required String productId,
     required int quantity,
   }) async {
     try {
       await _dataSource.addItem(productId: productId, quantity: quantity);
-      return const Right(unit);
+      return const Ok(null);
     } on ProductNotFoundException {
-      return const Left(ProductNotFoundFailure());
+      return const Err(ProductNotFoundFailure());
     } on Exception {
-      return const Left(CartFailure('Failed to add item to cart.'));
+      return const Err(CartFailure('Failed to add item to cart.'));
     }
   }
 
   @override
-  Future<Either<Failure, Unit>> removeItem(String productId) async {
+  Future<Result<void>> removeItem(String productId) async {
     try {
       await _dataSource.removeItem(productId);
-      return const Right(unit);
+      return const Ok(null);
     } on ItemNotInCartException {
-      return const Left(ItemNotInCartFailure());
+      return const Err(ItemNotInCartFailure());
     } on Exception {
-      return const Left(CartFailure('Failed to remove item from cart.'));
+      return const Err(CartFailure('Failed to remove item from cart.'));
     }
   }
 
   @override
-  Future<Either<Failure, CouponEntity>> validateCoupon(String code) async {
+  Future<Result<CouponEntity>> validateCoupon(String code) async {
     try {
       final coupon = await _dataSource.validateCoupon(code);
-      return Right(coupon);
+      return Ok(coupon);
     } on InvalidCouponException {
-      return const Left(InvalidCouponFailure());
+      return const Err(InvalidCouponFailure());
     } on Exception {
-      return const Left(CouponFailure('Failed to validate coupon.'));
+      return const Err(CouponFailure('Failed to validate coupon.'));
     }
   }
 }

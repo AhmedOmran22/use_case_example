@@ -1,8 +1,7 @@
 // lib/features/auth/domain/usecases/login_usecase.dart
 
 import 'package:equatable/equatable.dart';
-import 'package:fpdart/fpdart.dart';
-import '../../../../core/errors/failures.dart';
+import '../../../../core/result/result.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/validations.dart';
 import '../entities/user_entity.dart';
@@ -14,19 +13,13 @@ class LoginUseCase extends UseCase<UserEntity, LoginParams> {
   LoginUseCase(this._repository);
 
   @override
-  Future<Either<Failure, UserEntity>> call(LoginParams params) async {
+  Future<Result<UserEntity>> call(LoginParams params) async {
     final emailResult = Validations.validateEmail(params.email);
-    if (emailResult.isLeft()) {
-      return Left(emailResult.fold((f) => f, (_) => const ValidationFailure('')));
-    }
-    final validEmail = emailResult.fold((_) => '', (e) => e);
+    if (emailResult case Err(:final failure)) return Err(failure);
+    final validEmail = (emailResult as Ok<String>).value;
 
     final passwordResult = Validations.validatePassword(params.password);
-    if (passwordResult.isLeft()) {
-      return Left(
-        passwordResult.fold((f) => f, (_) => const ValidationFailure('')),
-      );
-    }
+    if (passwordResult case Err(:final failure)) return Err(failure);
 
     return _repository.login(email: validEmail, password: params.password);
   }

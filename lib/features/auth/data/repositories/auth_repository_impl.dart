@@ -1,7 +1,7 @@
 // lib/features/auth/data/repositories/auth_repository_impl.dart
 
-import 'package:fpdart/fpdart.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/result/result.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_local_datasource.dart';
@@ -12,22 +12,22 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._dataSource);
 
   @override
-  Future<Either<Failure, UserEntity>> login({
+  Future<Result<UserEntity>> login({
     required String email,
     required String password,
   }) async {
     try {
       final user = await _dataSource.login(email: email, password: password);
-      return Right(user);
+      return Ok(user);
     } on InvalidCredentialsException {
-      return const Left(InvalidCredentialsFailure());
+      return const Err(InvalidCredentialsFailure());
     } on Exception {
-      return const Left(AuthFailure('An unexpected error occurred.'));
+      return const Err(AuthFailure('An unexpected error occurred.'));
     }
   }
 
   @override
-  Future<Either<Failure, UserEntity>> register({
+  Future<Result<UserEntity>> register({
     required String name,
     required String email,
     required String password,
@@ -38,33 +38,33 @@ class AuthRepositoryImpl implements AuthRepository {
         email: email,
         password: password,
       );
-      return Right(user);
+      return Ok(user);
     } on EmailAlreadyExistsException {
-      return const Left(EmailAlreadyExistsFailure());
+      return const Err(EmailAlreadyExistsFailure());
     } on Exception {
-      return const Left(AuthFailure('An unexpected error occurred.'));
+      return const Err(AuthFailure('An unexpected error occurred.'));
     }
   }
 
   @override
-  Future<Either<Failure, Unit>> logout() async {
+  Future<Result<void>> logout() async {
     try {
       await _dataSource.logout();
-      return const Right(unit);
+      return const Ok(null);
     } on Exception {
-      return const Left(AuthFailure('An unexpected error occurred.'));
+      return const Err(AuthFailure('An unexpected error occurred.'));
     }
   }
 
   @override
-  Future<Either<Failure, UserEntity>> getCurrentUser() async {
+  Future<Result<UserEntity>> getCurrentUser() async {
     try {
       final user = await _dataSource.getCurrentUser();
-      return Right(user);
+      return Ok(user);
     } on NotAuthenticatedException {
-      return const Left(NotAuthenticatedFailure());
+      return const Err(NotAuthenticatedFailure());
     } on Exception {
-      return const Left(AuthFailure('An unexpected error occurred.'));
+      return const Err(AuthFailure('An unexpected error occurred.'));
     }
   }
 }
